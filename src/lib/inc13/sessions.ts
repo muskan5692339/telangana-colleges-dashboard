@@ -23,6 +23,12 @@ export type SessionColumn = (typeof SESSION_COLUMNS)[number];
 
 export const SESSION_COUNT = SESSION_COLUMNS.length;
 
+/** Zero session: at least one recorded value, and every recorded value is 0. Blanks are ignored. */
+export function isZeroSession(values: (number | null)[]) {
+  const recorded = values.filter((value) => value != null);
+  return recorded.length > 0 && recorded.every((value) => value === 0);
+}
+
 export const IGNORED_DATE_HEADER = "2026-09-14";
 
 export const QUIZ_COLUMNS = [

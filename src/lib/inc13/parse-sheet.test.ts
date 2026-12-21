@@ -118,3 +118,41 @@ test("reports duplicates, unmatched colleges, and zero sessions", () => {
   assert.equal(parsed.quality.zeroSessions.length, SESSION_COLUMNS.length);
   assert.equal(parsed.quality.zeroSessions[0]?.collegeSlug, "mjptbc-adilabad");
 });
+
+test("a blank attendance cell does not block a zero session", () => {
+  const zeros = SESSION_COLUMNS.map(() => 0);
+  const blanks = SESSION_COLUMNS.map(() => null);
+  const parsed = parseMastersheet(
+    workbook([
+      header(),
+      row({
+        name: "Recorded",
+        email: "recorded@example.com",
+        college: "MJPTBC Adilabad",
+        sessions: zeros,
+      }),
+      row({
+        name: "Blank",
+        email: "blank@example.com",
+        college: "MJPTBC Adilabad",
+        sessions: blanks,
+      }),
+    ]),
+    colleges,
+  );
+  assert.equal(parsed.quality.zeroSessions.length, SESSION_COLUMNS.length);
+
+  const allBlank = parseMastersheet(
+    workbook([
+      header(),
+      row({
+        name: "Only blank",
+        email: "only@example.com",
+        college: "TSWRDCW Bhupalpally",
+        sessions: blanks,
+      }),
+    ]),
+    colleges,
+  );
+  assert.equal(allBlank.quality.zeroSessions.length, 0);
+});

@@ -4,6 +4,7 @@ import {
   ASSIGNMENT_COLUMNS,
   QUIZ_COLUMNS,
   SESSION_COLUMNS,
+  isZeroSession,
 } from "@/lib/inc13/sessions";
 import type { CollegeRef, PerformanceStudent } from "@/lib/inc13/types";
 
@@ -152,7 +153,7 @@ export function countZeroSessions(students: PerformanceStudent[]) {
   let count = 0;
   for (const members of byCollege.values()) {
     SESSION_COLUMNS.forEach((_, index) => {
-      if (members.length > 0 && members.every((student) => student.sessions[index] === 0)) {
+      if (isZeroSession(members.map((student) => student.sessions[index]))) {
         count += 1;
       }
     });

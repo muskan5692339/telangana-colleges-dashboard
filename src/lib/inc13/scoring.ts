@@ -2,6 +2,7 @@ import {
   SESSION_COLUMNS,
   SESSION_COUNT,
   WEEKS,
+  isZeroSession,
   sessionsInWeek,
   weekOf,
   type WeekId,
@@ -118,8 +119,7 @@ function zeroSessionsFor(
   if (members.length === 0) return [];
   const zeros: ZeroSession[] = [];
   SESSION_COLUMNS.forEach((session, index) => {
-    const everyZero = members.every((student) => student.sessions[index] === 0);
-    if (everyZero) {
+    if (isZeroSession(members.map((student) => student.sessions[index]))) {
       zeros.push({
         collegeSlug: college.slug,
         collegeName: college.name,

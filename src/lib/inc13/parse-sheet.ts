@@ -5,6 +5,7 @@ import {
   QUIZ_COLUMNS,
   SESSION_COLUMNS,
   SESSION_COUNT,
+  isZeroSession,
   weekOf,
 } from "@/lib/inc13/sessions";
 import type {
@@ -249,7 +250,7 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
     const members = students.filter((student) => student.collegeSlug === college.slug);
     if (members.length === 0) return [];
     return SESSION_COLUMNS.flatMap((session, index) => {
-      if (!members.every((student) => student.sessions[index] === 0)) return [];
+      if (!isZeroSession(members.map((student) => student.sessions[index]))) return [];
       return [
         {
           collegeSlug: college.slug,

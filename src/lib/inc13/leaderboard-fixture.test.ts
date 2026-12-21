@@ -104,7 +104,7 @@ test("anonymised fixture counts stay available for the quality report", () => {
   const loaded = loadAnonymisedStudents(inc13CollegeDirectory());
   assert.equal(loaded.dateOnes, 113);
   assert.equal(loaded.blankAttendanceRows, 25);
-  assert.equal(countZeroSessions(loaded.students), 224);
+  assert.equal(countZeroSessions(loaded.students), 295);
 });
 
 test("leaderboard fixture records the two reference final scores", () => {
