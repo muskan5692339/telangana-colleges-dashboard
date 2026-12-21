@@ -58,11 +58,11 @@ export function Inc13LeaderboardTable({ rows }: { rows: LeaderboardTableRow[] })
     { key: "rank", label: "Change" },
     { key: "name", label: "College" },
     { key: "students", label: "Students" },
-    { key: "attendancePoints", label: "Attendance pts" },
-    { key: "assignmentPoints", label: "Assignment pts" },
-    { key: "quizPoints", label: "Quiz pts" },
-    { key: "finalScore", label: "Final score" },
-    { key: "zeroSessionCount", label: "Data flags" },
+    { key: "attendancePoints", label: "Attendance" },
+    { key: "assignmentPoints", label: "Assignment" },
+    { key: "quizPoints", label: "Quiz" },
+    { key: "finalScore", label: "Final" },
+    { key: "zeroSessionCount", label: "Zero sessions" },
   ];
 
   return (

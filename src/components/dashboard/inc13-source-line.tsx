@@ -17,8 +17,10 @@ export function Inc13SourceLine({
 }) {
   return (
     <p className="text-sm text-[var(--color-curie-muted)]">
-      Source: {fileName}, uploaded {formatInc13UploadedAt(uploadedAt)} IST
-      {reportingWeekEnding ? ` · reporting week ending ${reportingWeekEnding}` : ""}
+      {reportingWeekEnding
+        ? `Reporting week ending ${reportingWeekEnding}, uploaded ${formatInc13UploadedAt(uploadedAt)}`
+        : `Uploaded ${formatInc13UploadedAt(uploadedAt)}`}
+      {fileName ? ` · ${fileName}` : ""}
     </p>
   );
 }

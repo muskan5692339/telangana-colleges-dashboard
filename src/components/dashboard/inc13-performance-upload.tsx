@@ -55,7 +55,7 @@ export function Inc13PerformanceUpload({ temporary }: { temporary: boolean }) {
     const publish = payload?.publish;
     if (publish?.status === "published") {
       setSaved({
-        message: "Saved. The site will update in about 2 minutes",
+        message: "Saved – site updates in ~2 min",
         commitUrl: publish.commitUrl,
       });
     } else if (publish?.status === "skipped") {

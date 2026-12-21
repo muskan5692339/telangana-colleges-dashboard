@@ -57,7 +57,7 @@ export function SourceUploadForm({
       const performancePublish = payload.publish;
       if (performancePublish?.status === "published") {
         setSaved({
-          message: "Saved. The site will update in about 2 minutes",
+          message: "Saved – site updates in ~2 min",
           commitUrl: performancePublish.commitUrl,
         });
       } else if (performancePublish?.status === "skipped") {

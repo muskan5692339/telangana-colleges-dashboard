@@ -58,6 +58,22 @@ export function snapshotPath(reportingWeekEnding: string) {
   return `${SNAPSHOT_DIR}/${reportingWeekEnding}.json`;
 }
 
+/** Production commits to main. Preview commits to its own branch and never to main. */
+export function performancePublishBranch(env: Record<string, string | undefined> = process.env) {
+  if (env.VERCEL_ENV === "production") return "main";
+  const ref = env.VERCEL_GIT_COMMIT_REF?.trim() ?? "";
+  if (env.VERCEL_ENV === "preview") {
+    if (!ref || ref === "main") {
+      throw new Error("Preview uploads cannot be committed to main.");
+    }
+    return ref;
+  }
+  if (ref && ref !== "main") return ref;
+  const configured = env.GITHUB_BRANCH?.trim() ?? "";
+  if (configured && configured !== "main") return configured;
+  throw new Error("Uploads outside production must commit to a branch other than main.");
+}
+
 export function emptySnapshotIndex(): SnapshotIndex {
   return { snapshots: [] };
 }

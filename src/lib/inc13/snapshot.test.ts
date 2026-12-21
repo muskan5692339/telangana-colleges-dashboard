@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   parseReportingWeek,
+  performancePublishBranch,
   prependSnapshot,
   ranksFromSnapshot,
   snapshotPath,
@@ -38,6 +39,21 @@ test("a new snapshot is listed first and older snapshots stay", () => {
     ["2026-09-14", "2026-09-07"],
   );
   assert.throws(() => prependSnapshot(second, second.snapshots[1]), /already saved/);
+});
+
+test("production commits to main and preview commits stay off main", () => {
+  assert.equal(performancePublishBranch({ VERCEL_ENV: "production" }), "main");
+  assert.equal(
+    performancePublishBranch({
+      VERCEL_ENV: "preview",
+      VERCEL_GIT_COMMIT_REF: "feature/college-dashboard",
+    }),
+    "feature/college-dashboard",
+  );
+  assert.throws(
+    () => performancePublishBranch({ VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "main" }),
+    /cannot be committed to main/,
+  );
 });
 
 test("previous rank comes from the snapshot before the newest one", () => {

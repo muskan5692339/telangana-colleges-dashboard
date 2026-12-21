@@ -3,6 +3,7 @@ import "server-only";
 import {
   SNAPSHOT_INDEX_PATH,
   prependSnapshot,
+  performancePublishBranch,
   snapshotPath,
   type Inc13SnapshotFile,
   type SnapshotIndex,
@@ -15,8 +16,7 @@ const DEFAULT_REPO = "muskan5692339/telangana-colleges-dashboard";
 function githubConfig() {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO || DEFAULT_REPO;
-  const branch = process.env.GITHUB_BRANCH || "main";
-  return { token, repo, branch };
+  return { token, repo };
 }
 
 function headers(token: string) {
@@ -43,7 +43,7 @@ async function readRepoFile(repo: string, branch: string, token: string, filePat
  * An existing snapshot file is never overwritten or deleted.
  */
 export async function publishInc13Snapshot(snapshot: Inc13SnapshotFile): Promise<PublishResult> {
-  const { token: maybeToken, repo, branch } = githubConfig();
+  const { token: maybeToken, repo } = githubConfig();
   if (!maybeToken) {
     return { status: "skipped", reason: "Uploads are temporary – not saved" };
   }
@@ -51,6 +51,7 @@ export async function publishInc13Snapshot(snapshot: Inc13SnapshotFile): Promise
 
   const filePath = snapshotPath(snapshot.reportingWeekEnding);
   try {
+    const branch = performancePublishBranch();
     const existing = await readRepoFile(repo, branch, token, filePath);
     if (existing != null) {
       return {
