@@ -21,6 +21,7 @@ export function StudentCollegeScreen({
     collegeCount: number;
     fileName: string;
     uploadedAt: string;
+    reportingWeekEnding?: string;
     showStudents: boolean;
   } | null;
 }) {
@@ -47,6 +48,7 @@ export function StudentCollegeScreen({
           collegeCount={performance.collegeCount}
           fileName={performance.fileName}
           uploadedAt={performance.uploadedAt}
+          reportingWeekEnding={performance.reportingWeekEnding}
           showStudents={performance.showStudents}
         />
       ) : null}

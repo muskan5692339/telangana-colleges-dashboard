@@ -6,6 +6,9 @@ const projectRoot = path.resolve(process.cwd());
 const nextConfig: NextConfig = {
   serverExternalPackages: ["xlsx"],
   outputFileTracingRoot: projectRoot,
+  outputFileTracingIncludes: {
+    "/*": ["./src/data/inc13/**/*"],
+  },
   turbopack: {
     root: projectRoot,
   },

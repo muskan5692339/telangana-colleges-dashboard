@@ -4,38 +4,83 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inc13CollegeDirectory } from "@/lib/inc13/colleges";
-import { appendSnapshot, mergePerformance } from "@/lib/inc13/merge-store";
 import { looksLikeMastersheet, parseMastersheet } from "@/lib/inc13/parse-sheet";
-import { BAKED_INC13_PERFORMANCE } from "@/lib/inc13/performance-source";
-import { publishInc13Performance } from "@/lib/inc13/publish-performance";
-import { scoreColleges, toLeaderboardRows } from "@/lib/inc13/scoring";
+import { publishInc13Snapshot } from "@/lib/inc13/publish-performance";
+import { scoreColleges } from "@/lib/inc13/scoring";
+import { parseReportingWeek, type Inc13SnapshotFile } from "@/lib/inc13/snapshot";
+import { readCommittedIndex } from "@/lib/inc13/snapshot-files";
 import type { Inc13PerformanceStore } from "@/lib/inc13/types";
 import { readLiveStore, writeLiveStore } from "@/lib/live-store";
 
 export { looksLikeMastersheet };
 
-export async function importInc13Mastersheet(buffer: Buffer, fileName: string) {
+export async function importInc13Mastersheet(
+  buffer: Buffer,
+  fileName: string,
+  reportingWeekEnding: string,
+) {
+  const week = parseReportingWeek(reportingWeekEnding);
+  if (!week) {
+    throw new Error("Enter the reporting week ending as a date.");
+  }
+  const committed = await readCommittedIndex();
+  if (committed.snapshots.some((item) => item.reportingWeekEnding === week)) {
+    throw new Error(`A snapshot for ${week} is already saved and was not overwritten.`);
+  }
+
   const parsed = parseMastersheet(buffer, inc13CollegeDirectory());
   const scored = scoreColleges(inc13CollegeDirectory(), parsed.students, parsed.quality);
+  const scoreByEmail = new Map(scored.students.map((student) => [student.email, student]));
   const uploadedAt = new Date().toISOString();
   const uploadId = randomUUID();
-  const store = await readLiveStore();
-  const existing = mergePerformance(BAKED_INC13_PERFORMANCE, store.inc13Performance);
-  const snapshot = {
+  const snapshot: Inc13SnapshotFile = {
+    reportingWeekEnding: week,
     uploadId,
-    uploadedAt,
     fileName,
-    colleges: toLeaderboardRows(scored.colleges),
+    uploadedAt,
+    students: parsed.students.map((student) => ({
+      ...student,
+      score: scoreByEmail.get(student.email) ?? null,
+    })),
+    colleges: scored.colleges,
+    quality: parsed.quality,
   };
+
+  const publish = await publishInc13Snapshot(snapshot);
+  if (publish.status === "failed" && publish.error.includes("already saved")) {
+    throw new Error(publish.error);
+  }
+
+  const store = await readLiveStore();
   const next: Inc13PerformanceStore = {
     current: {
       uploadId,
       fileName,
       uploadedAt,
+      reportingWeekEnding: week,
       students: parsed.students,
       quality: parsed.quality,
     },
-    snapshots: appendSnapshot(existing, snapshot),
+    snapshots: [
+      ...(store.inc13Performance?.snapshots ?? []),
+      {
+        uploadId,
+        uploadedAt,
+        fileName,
+        reportingWeekEnding: week,
+        colleges: scored.colleges.map((college) => ({
+          slug: college.slug,
+          name: college.name,
+          rank: college.rank,
+          finalScore: college.finalScore,
+          attendancePoints: college.attendancePoints,
+          assignmentPoints: college.assignmentPoints,
+          quizPoints: college.quizPoints,
+          students: college.students,
+          zeroSessionCount: college.zeroSessionCount,
+        })),
+      },
+    ],
   };
   store.inc13Performance = next;
   store.updatedAt = uploadedAt;
@@ -48,11 +93,11 @@ export async function importInc13Mastersheet(buffer: Buffer, fileName: string) {
   await writeFile(path.join(uploadDir, `inc13-performance-${uploadId}.xlsx`), buffer);
   await writeFile(path.join(uploadDir, "inc13-performance.xlsx"), buffer);
 
-  const publish = await publishInc13Performance(next, fileName);
   return {
     uploadId,
     uploadedAt,
     fileName,
+    reportingWeekEnding: week,
     students: parsed.students.length,
     colleges: scored.colleges.filter((college) => college.students > 0).length,
     quality: parsed.quality,

@@ -42,12 +42,14 @@ export async function POST(request: Request) {
     if (batchId !== "inc13") {
       return jsonError("The Inc 13 monitoring workbook belongs to 2nd Year : Current Batch.");
     }
+    const reportingWeekEnding = String(form.get("reportingWeekEnding") ?? "");
     try {
-      const imported = await importInc13Mastersheet(buffer, file.name);
+      const imported = await importInc13Mastersheet(buffer, file.name, reportingWeekEnding);
       return NextResponse.json({
         ok: true,
         kind: "inc13-performance",
         fileName: imported.fileName,
+        reportingWeekEnding: imported.reportingWeekEnding,
         students: imported.students,
         colleges: imported.colleges,
         quality: imported.quality,

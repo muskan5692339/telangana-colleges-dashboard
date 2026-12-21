@@ -43,6 +43,7 @@ export default async function Inc13CollegePerformancePage({
               collegeCount={view.colleges.length}
               fileName={view.current.fileName}
               uploadedAt={view.current.uploadedAt}
+              reportingWeekEnding={view.current.reportingWeekEnding}
               showStudents
             />
             <section className="space-y-2">
@@ -64,7 +65,11 @@ export default async function Inc13CollegePerformancePage({
                 </ul>
               )}
             </section>
-            <Inc13SourceLine fileName={view.current.fileName} uploadedAt={view.current.uploadedAt} />
+            <Inc13SourceLine
+              fileName={view.current.fileName}
+              uploadedAt={view.current.uploadedAt}
+              reportingWeekEnding={view.current.reportingWeekEnding}
+            />
           </>
         )}
       </div>

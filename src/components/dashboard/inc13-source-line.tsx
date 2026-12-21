@@ -9,13 +9,16 @@ export function formatInc13UploadedAt(iso: string) {
 export function Inc13SourceLine({
   fileName,
   uploadedAt,
+  reportingWeekEnding,
 }: {
   fileName: string;
   uploadedAt: string;
+  reportingWeekEnding?: string;
 }) {
   return (
     <p className="text-sm text-[var(--color-curie-muted)]">
       Source: {fileName}, uploaded {formatInc13UploadedAt(uploadedAt)} IST
+      {reportingWeekEnding ? ` · reporting week ending ${reportingWeekEnding}` : ""}
     </p>
   );
 }

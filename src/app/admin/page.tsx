@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { Trail } from "@/components/dashboard/trail";
 import { SourceUploadForm } from "@/components/dashboard/source-upload-form";
+import { uploadsAreTemporary } from "@/lib/inc13/publish-performance";
 import { listLiveCohorts } from "@/lib/live-cohorts";
 import { readLiveStore } from "@/lib/live-store";
 
@@ -52,6 +53,7 @@ export default async function AdminUploadPage() {
                 store.uploads.find((item) => item.batchId === cohort.id)?.fileName ??
                 store.batches[cohort.id]?.sourceSheet
               }
+              temporary={uploadsAreTemporary()}
             />
           ))}
         </div>

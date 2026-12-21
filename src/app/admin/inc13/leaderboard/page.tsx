@@ -3,6 +3,7 @@ import { Trail } from "@/components/dashboard/trail";
 import { Inc13LeaderboardTable } from "@/components/dashboard/inc13-leaderboard-table";
 import { Inc13PerformanceUpload } from "@/components/dashboard/inc13-performance-upload";
 import { Inc13SourceLine } from "@/components/dashboard/inc13-source-line";
+import { uploadsAreTemporary } from "@/lib/inc13/publish-performance";
 import { readInc13PerformanceView } from "@/lib/inc13/read-performance";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function Inc13LeaderboardPage() {
             leaves earlier ranks in place.
           </p>
         </div>
-        <Inc13PerformanceUpload />
+        <Inc13PerformanceUpload temporary={uploadsAreTemporary()} />
         {!view ? (
           <p className="text-sm text-[var(--color-navy)]">
             No monitoring workbook has been uploaded yet. Upload Sheet1 of
@@ -37,7 +38,11 @@ export default async function Inc13LeaderboardPage() {
           </p>
         ) : (
           <>
-            <Inc13SourceLine fileName={view.current.fileName} uploadedAt={view.current.uploadedAt} />
+            <Inc13SourceLine
+              fileName={view.current.fileName}
+              uploadedAt={view.current.uploadedAt}
+              reportingWeekEnding={view.current.reportingWeekEnding}
+            />
             <Inc13LeaderboardTable
               rows={view.colleges.map((college) => ({
                 slug: college.slug,

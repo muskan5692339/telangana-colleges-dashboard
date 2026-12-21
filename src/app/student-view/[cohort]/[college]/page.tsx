@@ -33,6 +33,7 @@ export default async function StudentCollegePage({
               collegeCount: performance.colleges.length,
               fileName: performance.current.fileName,
               uploadedAt: performance.current.uploadedAt,
+              reportingWeekEnding: performance.current.reportingWeekEnding,
               showStudents: SHOW_STUDENT_SCORES_PUBLICLY,
             }
           : null

@@ -31,6 +31,7 @@ export function Inc13PerformanceSection({
   collegeCount,
   fileName,
   uploadedAt,
+  reportingWeekEnding,
   showStudents,
 }: {
   college: CollegeScore;
@@ -38,13 +39,18 @@ export function Inc13PerformanceSection({
   collegeCount: number;
   fileName: string;
   uploadedAt: string;
+  reportingWeekEnding?: string;
   showStudents: boolean;
 }) {
   return (
     <section className="space-y-4">
       <div>
         <h3 className="font-display text-xl font-semibold text-[var(--color-navy)]">Performance</h3>
-        <Inc13SourceLine fileName={fileName} uploadedAt={uploadedAt} />
+        <Inc13SourceLine
+          fileName={fileName}
+          uploadedAt={uploadedAt}
+          reportingWeekEnding={reportingWeekEnding}
+        />
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Kpi label="Students" value={String(college.students)} />

@@ -110,6 +110,7 @@ export type LeaderboardSnapshot = {
   uploadId: string;
   uploadedAt: string;
   fileName: string;
+  reportingWeekEnding?: string;
   colleges: LeaderboardRow[];
 };
 
@@ -117,6 +118,7 @@ export type Inc13PerformanceCurrent = {
   uploadId: string;
   fileName: string;
   uploadedAt: string;
+  reportingWeekEnding?: string;
   students: PerformanceStudent[];
   quality: QualityReport;
 };
