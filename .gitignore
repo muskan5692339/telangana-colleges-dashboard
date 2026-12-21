@@ -47,4 +47,5 @@ assets/
 data/live-store.json
 data/live-store.pre-highlight.json
 data/uploads/
+data/*.xlsx
 /public/telangana-colleges-dashboard.zip

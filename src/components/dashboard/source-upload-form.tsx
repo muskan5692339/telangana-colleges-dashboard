@@ -31,6 +31,7 @@ export function SourceUploadForm({
     const payload = (await response.json().catch(() => null)) as
       | {
           error?: string;
+          kind?: string;
           colleges?: number;
           students?: number;
           acceleratorSelected?: number;
@@ -42,6 +43,12 @@ export function SourceUploadForm({
     setPending(false);
     if (!response.ok) {
       toast.error(payload?.error ?? "Upload failed.");
+      return;
+    }
+    if (payload?.kind === "inc13-performance") {
+      toast.success(
+        `${payload.fileName ?? file.name} scored for the Inc 13 leaderboard · ${payload.students ?? 0} students`,
+      );
       return;
     }
     const skipped =

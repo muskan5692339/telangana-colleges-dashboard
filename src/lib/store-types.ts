@@ -33,6 +33,8 @@ export type LiveStore = {
   uploads: UploadRecord[];
   batches: Partial<Record<BatchId, LiveBatchOverlay>>;
   requests: ChangeRequest[];
+  /** Inc 13 college performance. Absent on older stores. */
+  inc13Performance?: import("@/lib/inc13/types").Inc13PerformanceStore | null;
 };
 
 export const EMPTY_STORE: LiveStore = {

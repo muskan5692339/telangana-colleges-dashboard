@@ -35,6 +35,12 @@ export default async function AdminUploadPage() {
             >
               Review rename, add, and delete requests
             </a>
+            <a
+              href="/admin/inc13/leaderboard"
+              className="inline-flex text-sm font-semibold text-[var(--color-navy)] underline"
+            >
+              Inc 13 college leaderboard
+            </a>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
