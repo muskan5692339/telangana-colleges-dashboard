@@ -71,8 +71,8 @@ export function Inc13PerformanceUpload({ temporary }: { temporary: boolean }) {
       {temporary ? (
         <p className="text-sm font-semibold text-[var(--color-navy)]">Uploads are temporary – not saved</p>
       ) : null}
-      <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1">
+      <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+        <div className="min-w-0 space-y-1">
           <Label htmlFor="reporting-week-ending">Reporting week ending</Label>
           <Input
             id="reporting-week-ending"
@@ -85,10 +85,10 @@ export function Inc13PerformanceUpload({ temporary }: { temporary: boolean }) {
         <input
           type="file"
           accept=".xlsx,.xls"
-          className="text-sm"
+          className="max-w-full text-sm"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="w-full md:w-auto">
           {pending ? "Scoring…" : "Upload monitoring sheet"}
         </Button>
       </form>
