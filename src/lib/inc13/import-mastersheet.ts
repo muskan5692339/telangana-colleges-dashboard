@@ -21,7 +21,7 @@ export async function importInc13Mastersheet(
 ) {
   const week = parseReportingWeek(reportingWeekEnding);
   if (!week) {
-    throw new Error("Enter the reporting week ending as a date.");
+    throw new Error("Choose a reporting week. A week is Monday, Thursday, and Saturday, and it ends on Saturday.");
   }
   const committed = await readCommittedIndex();
   if (committed.snapshots.some((item) => item.reportingWeekEnding === week)) {

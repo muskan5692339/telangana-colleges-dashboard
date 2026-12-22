@@ -1,12 +1,11 @@
+import { CALENDAR_WEEKS, sessionIndex } from "@/lib/inc13/calendar";
 import {
   SESSION_COLUMNS,
   SESSION_COUNT,
-  WEEKS,
   isZeroSession,
-  sessionsInWeek,
   weekOf,
-  type WeekId,
 } from "@/lib/inc13/sessions";
+import type { SessionColumn } from "@/lib/inc13/sessions";
 import type {
   CollegeRef,
   CollegeScore,
@@ -56,16 +55,15 @@ export function totalPoints(parts: {
   return parts.attendancePoints + parts.quizPoints + parts.assignmentPoints;
 }
 
-export function weeklyAttendancePct(sessions: (number | null)[], week: WeekId) {
-  const columns = sessionsInWeek(week);
-  if (columns.length === 0) return 0;
+export function weeklyAttendancePct(sessions: (number | null)[], weekEnding: string) {
+  const week = CALENDAR_WEEKS.find((item) => item.weekEnding === weekEnding);
+  if (!week || week.sessions.length === 0) return 0;
   let attended = 0;
-  for (const column of columns) {
-    const index = SESSION_COLUMNS.indexOf(column);
-    const value = sessions[index];
+  for (const session of week.sessions) {
+    const value = sessions[sessionIndex(session.column)];
     if (value != null && value > 0) attended += 1;
   }
-  return (attended / columns.length) * 100;
+  return (attended / week.sessions.length) * 100;
 }
 
 export function scoreStudent(student: PerformanceStudent): StudentScore | null {
@@ -75,8 +73,8 @@ export function scoreStudent(student: PerformanceStudent): StudentScore | null {
   const quiz = quizScore(student.quiz1, student.quiz2);
   const quizPts = quizPoints(quiz);
   const assignmentPts = assignmentPoints(student.assignmentInternet, student.assignmentCareer);
-  const weeklyPct = {} as Record<WeekId, number>;
-  for (const week of WEEKS) weeklyPct[week] = weeklyAttendancePct(student.sessions, week);
+  const weeklyPct: Record<string, number> = {};
+  for (const week of CALENDAR_WEEKS) weeklyPct[week.weekEnding] = weeklyAttendancePct(student.sessions, week.weekEnding);
   const assignmentsSubmitted =
     (student.assignmentInternet != null && student.assignmentInternet > 0 ? 1 : 0) +
     (student.assignmentCareer != null && student.assignmentCareer > 0 ? 1 : 0);
@@ -145,15 +143,18 @@ export function scoreColleges(
     const zeros =
       quality?.zeroSessions.filter((item) => item.collegeSlug === college.slug) ??
       zeroSessionsFor(college, students);
-    const weekly: WeeklyCollege[] = WEEKS.map((week, index) => {
-      const attendancePct = mean(members.map((student) => student.weeklyPct[week]));
-      const previous = index === 0 ? null : mean(members.map((student) => student.weeklyPct[WEEKS[index - 1]]));
+    const weekly: WeeklyCollege[] = CALENDAR_WEEKS.map((week, index) => {
+      const attendancePct = mean(members.map((student) => student.weeklyPct[week.weekEnding] ?? 0));
+      const previous =
+        index === 0 ? null : mean(members.map((student) => student.weeklyPct[CALENDAR_WEEKS[index - 1].weekEnding] ?? 0));
+      const columns = new Set(week.sessions.map((session) => session.column));
       return {
-        week,
+        week: week.weekEnding,
+        label: week.label,
         attendancePct,
-        sessions: sessionsInWeek(week).length,
+        sessions: week.sessions.length,
         changePp: previous == null ? null : attendancePct - previous,
-        zeroSessions: zeros.filter((item) => item.week === week).length,
+        zeroSessions: zeros.filter((item) => columns.has(item.session as SessionColumn)).length,
       };
     });
     const attendancePts = mean(members.map((student) => student.attendancePoints));

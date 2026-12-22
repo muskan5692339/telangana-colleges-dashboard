@@ -1,5 +1,7 @@
 import type { WeekId } from "@/lib/inc13/sessions";
 
+export type CalendarWeekId = string;
+
 export type CollegeRef = {
   slug: string;
   name: string;
@@ -67,11 +69,12 @@ export type StudentScore = {
   assignmentPoints: number;
   assignmentsSubmitted: number;
   totalPoints: number;
-  weeklyPct: Record<WeekId, number>;
+  weeklyPct: Record<CalendarWeekId, number>;
 };
 
 export type WeeklyCollege = {
-  week: WeekId;
+  week: CalendarWeekId;
+  label: string;
   attendancePct: number;
   sessions: number;
   changePp: number | null;

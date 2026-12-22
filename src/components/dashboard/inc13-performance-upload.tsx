@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Inc13WeekEndingSelect } from "@/components/dashboard/inc13-week-ending-select";
 import type { PublishResult } from "@/lib/github-publish";
 
 export function Inc13PerformanceUpload({ temporary }: { temporary: boolean }) {
@@ -72,14 +71,11 @@ export function Inc13PerformanceUpload({ temporary }: { temporary: boolean }) {
         <p className="text-sm font-semibold text-[var(--color-navy)]">Uploads are temporary – not saved</p>
       ) : null}
       <form onSubmit={onSubmit} className="flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-        <div className="min-w-0 space-y-1">
-          <Label htmlFor="reporting-week-ending">Reporting week ending</Label>
-          <Input
+        <div className="min-w-0 md:min-w-72">
+          <Inc13WeekEndingSelect
             id="reporting-week-ending"
-            type="date"
-            required
             value={weekEnding}
-            onChange={(event) => setWeekEnding(event.target.value)}
+            onChange={setWeekEnding}
           />
         </div>
         <input

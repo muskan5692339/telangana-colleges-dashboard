@@ -14,6 +14,7 @@ export type LeaderboardTableRow = {
   quizPoints: number;
   finalScore: number;
   zeroSessionCount: number;
+  weekAttendancePct: number | null;
 };
 
 type SortKey = keyof LeaderboardTableRow;
@@ -58,6 +59,7 @@ export function Inc13LeaderboardTable({ rows }: { rows: LeaderboardTableRow[] })
     { key: "rank", label: "Change" },
     { key: "name", label: "College" },
     { key: "students", label: "Students" },
+    { key: "weekAttendancePct", label: "Week attendance" },
     { key: "attendancePoints", label: "Attendance" },
     { key: "assignmentPoints", label: "Assignment" },
     { key: "quizPoints", label: "Quiz" },
@@ -98,6 +100,9 @@ export function Inc13LeaderboardTable({ rows }: { rows: LeaderboardTableRow[] })
                 </Link>
               </td>
               <td className="px-3 py-2 tabular-nums">{row.students}</td>
+              <td className="px-3 py-2 tabular-nums">
+                {row.weekAttendancePct == null ? "—" : `${row.weekAttendancePct.toFixed(1)}%`}
+              </td>
               <td className="px-3 py-2 tabular-nums">{row.attendancePoints.toFixed(2)}</td>
               <td className="px-3 py-2 tabular-nums">{row.assignmentPoints.toFixed(2)}</td>
               <td className="px-3 py-2 tabular-nums">{row.quizPoints.toFixed(2)}</td>

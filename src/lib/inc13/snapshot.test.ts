@@ -10,33 +10,34 @@ import {
 } from "./snapshot";
 
 test("reporting week ending must be a real calendar date", () => {
-  assert.equal(parseReportingWeek("2026-09-14"), "2026-09-14");
+  assert.equal(parseReportingWeek("2026-08-29"), "2026-08-29");
+  assert.equal(parseReportingWeek("2026-09-14"), null);
   assert.equal(parseReportingWeek("2026-02-30"), null);
   assert.equal(parseReportingWeek("14-09-2026"), null);
-  assert.equal(snapshotPath("2026-09-14"), "src/data/inc13/snapshots/2026-09-14.json");
+  assert.equal(snapshotPath("2026-08-29"), "src/data/inc13/snapshots/2026-08-29.json");
 });
 
 test("a new snapshot is listed first and older snapshots stay", () => {
   const first = prependSnapshot(
     { snapshots: [] },
     {
-      reportingWeekEnding: "2026-09-07",
+      reportingWeekEnding: "2026-08-29",
       uploadId: "one",
       fileName: "week1.xlsx",
       uploadedAt: "2026-09-07T00:00:00.000Z",
-      path: snapshotPath("2026-09-07"),
+      path: snapshotPath("2026-08-29"),
     },
   );
   const second = prependSnapshot(first, {
-    reportingWeekEnding: "2026-09-14",
+    reportingWeekEnding: "2026-09-05",
     uploadId: "two",
     fileName: "week2.xlsx",
     uploadedAt: "2026-09-14T00:00:00.000Z",
-    path: snapshotPath("2026-09-14"),
+    path: snapshotPath("2026-09-05"),
   });
   assert.deepEqual(
     second.snapshots.map((item) => item.reportingWeekEnding),
-    ["2026-09-14", "2026-09-07"],
+    ["2026-09-05", "2026-08-29"],
   );
   assert.throws(() => prependSnapshot(second, second.snapshots[1]), /already saved/);
 });
