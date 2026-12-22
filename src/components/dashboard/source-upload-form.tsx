@@ -10,12 +10,16 @@ import type { Batch } from "@/lib/types";
 export function SourceUploadForm({
   batch,
   lastFile,
+  temporary = false,
 }: {
   batch: Batch;
   lastFile?: string | null;
+  temporary?: boolean;
 }) {
   const [file, setFile] = useState<File | null>(null);
+  const [weekEnding, setWeekEnding] = useState("");
   const [pending, setPending] = useState(false);
+  const [saved, setSaved] = useState<{ message: string; commitUrl?: string } | null>(null);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -27,10 +31,12 @@ export function SourceUploadForm({
     const data = new FormData();
     data.set("batch", batch.id);
     data.set("file", file);
+    if (batch.id === "inc13" && weekEnding) data.set("reportingWeekEnding", weekEnding);
     const response = await fetch("/api/upload", { method: "POST", body: data });
     const payload = (await response.json().catch(() => null)) as
       | {
           error?: string;
+          kind?: string;
           colleges?: number;
           students?: number;
           acceleratorSelected?: number;
@@ -42,6 +48,23 @@ export function SourceUploadForm({
     setPending(false);
     if (!response.ok) {
       toast.error(payload?.error ?? "Upload failed.");
+      return;
+    }
+    if (payload?.kind === "inc13-performance") {
+      toast.success(
+        `${payload.fileName ?? file.name} scored for the Inc 13 leaderboard · ${payload.students ?? 0} students`,
+      );
+      const performancePublish = payload.publish;
+      if (performancePublish?.status === "published") {
+        setSaved({
+          message: "Saved – site updates in ~2 min",
+          commitUrl: performancePublish.commitUrl,
+        });
+      } else if (performancePublish?.status === "skipped") {
+        setSaved({ message: "Uploads are temporary – not saved" });
+      } else if (performancePublish?.status === "failed") {
+        setSaved({ message: `Uploads are temporary – not saved. ${performancePublish.error}` });
+      }
       return;
     }
     const skipped =
@@ -84,6 +107,20 @@ export function SourceUploadForm({
           (53 colleges). That is not the overall mastersheet filename.
         </p>
       ) : null}
+      {batch.id === "inc13" && temporary ? (
+        <p className="mt-3 text-sm font-semibold text-[var(--color-navy)]">Uploads are temporary – not saved</p>
+      ) : null}
+      {batch.id === "inc13" ? (
+        <label className="mt-4 block text-sm font-semibold text-[var(--color-navy)]">
+          Reporting week ending
+          <input
+            type="date"
+            value={weekEnding}
+            onChange={(event) => setWeekEnding(event.target.value)}
+            className="mt-1 block h-9 w-full rounded-lg border border-[var(--color-curie-border)] px-2 text-sm font-normal"
+          />
+        </label>
+      ) : null}
       <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-curie-border)] bg-[var(--color-cream)] px-4 py-6 text-center">
         <Upload className="h-5 w-5 text-[var(--color-navy)]" />
         <span className="mt-2 text-sm font-semibold text-[var(--color-navy)]">
@@ -104,6 +141,19 @@ export function SourceUploadForm({
       <Button type="submit" disabled={pending} className="mt-4 h-11 w-full rounded-full">
         {pending ? "Uploading…" : "Upload and replace this cohort"}
       </Button>
+      {saved ? (
+        <p className="mt-3 text-sm text-[var(--color-navy)]">
+          {saved.message}
+          {saved.commitUrl ? (
+            <>
+              {" "}
+              <a href={saved.commitUrl} className="font-semibold underline" target="_blank" rel="noreferrer">
+                View commit
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
     </form>
   );
 }

@@ -9,6 +9,7 @@ import { BATCHES } from "@/lib/cohort-data";
 import { parseWorkbook } from "@/lib/parse-excel";
 import { readLiveStore, writeLiveStore } from "@/lib/live-store";
 import { publishOverlay } from "@/lib/github-publish";
+import { importInc13Mastersheet, looksLikeMastersheet } from "@/lib/inc13/import-mastersheet";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -37,6 +38,27 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (looksLikeMastersheet(buffer)) {
+    if (batchId !== "inc13") {
+      return jsonError("The Inc 13 monitoring workbook belongs to 2nd Year : Current Batch.");
+    }
+    const reportingWeekEnding = String(form.get("reportingWeekEnding") ?? "");
+    try {
+      const imported = await importInc13Mastersheet(buffer, file.name, reportingWeekEnding);
+      return NextResponse.json({
+        ok: true,
+        kind: "inc13-performance",
+        fileName: imported.fileName,
+        reportingWeekEnding: imported.reportingWeekEnding,
+        students: imported.students,
+        colleges: imported.colleges,
+        quality: imported.quality,
+        publish: imported.publish,
+      });
+    } catch (error) {
+      return jsonError(error instanceof Error ? error.message : "The monitoring workbook could not be read.");
+    }
+  }
   const parsed = parseWorkbook(buffer);
   if (parsed.colleges.length === 0 && parsed.students.length === 0) {
     return jsonError(

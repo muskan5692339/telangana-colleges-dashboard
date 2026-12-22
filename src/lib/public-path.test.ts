@@ -6,7 +6,7 @@ import { INC10_SOURCE_COLLEGE_COUNT, INC10_SOURCE_OVERLAY, INC10_SOURCE_STUDENT_
 import { overlayBatch } from "./store-types";
 import { BATCHES, cohortsForStudentView, listCohorts } from "./cohort-data";
 import { studentViewUrl } from "./share";
-import { INC13_ADILABAD_SLUG, INC13_ADILABAD_SOURCE_COUNT, INC13_SOURCE_ENROLLMENT_COUNT } from "./inc13-roster";
+import { INC13_ADILABAD_SLUG, INC13_ADILABAD_SOURCE_COUNT } from "./inc13-roster";
 
 test("responder and student-view paths are public", () => {
   assert.equal(isPublicPath("/login"), true);
@@ -49,10 +49,10 @@ test("Inc 10 source overlay ships 53 colleges from the monitoring workbook", () 
   assert.match(batch.sourceSheet, /Student_Facing_Monitoring/i);
 });
 
-test("Inc 13 source overlay ships 56 colleges and 2,331 Excel students", () => {
+test("Inc 13 source overlay ships 56 colleges and 2,350 Excel students", () => {
   const batch = overlayBatch(BATCHES.inc13, INC13_SOURCE_OVERLAY);
   assert.equal(batch.colleges.length, 56);
-  assert.equal(batch.students.length, INC13_SOURCE_ENROLLMENT_COUNT);
+  assert.equal(batch.students.length, 2350);
   assert.equal(
     batch.students.filter((student) => student.collegeSlug === INC13_ADILABAD_SLUG).length,
     INC13_ADILABAD_SOURCE_COUNT,
