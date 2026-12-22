@@ -5,6 +5,7 @@ import type {
   QualityReport,
   StudentScore,
 } from "@/lib/inc13/types";
+import { isReportingWeekEnding } from "@/lib/inc13/calendar";
 
 export const SNAPSHOT_DIR = "src/data/inc13/snapshots";
 export const SNAPSHOT_INDEX_PATH = "src/data/inc13/index.json";
@@ -40,6 +41,8 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 export function parseReportingWeek(value: string): string | null {
   const match = DATE.exec(value.trim());
   if (!match) return null;
+  const normalized = `${match[1]}-${match[2]}-${match[3]}`;
+  if (!isReportingWeekEnding(normalized)) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);

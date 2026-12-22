@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PublishResult } from "@/lib/github-publish";
+import { Inc13WeekEndingSelect } from "@/components/dashboard/inc13-week-ending-select";
 import type { Batch } from "@/lib/types";
 
 export function SourceUploadForm({
@@ -25,6 +26,10 @@ export function SourceUploadForm({
     event.preventDefault();
     if (!file) {
       toast.error("Choose an Excel file first.");
+      return;
+    }
+    if (batch.id === "inc13" && file.name.toLowerCase().includes("monitoring") && !weekEnding) {
+      toast.error("Choose the reporting week ending.");
       return;
     }
     setPending(true);
@@ -111,15 +116,13 @@ export function SourceUploadForm({
         <p className="mt-3 text-sm font-semibold text-[var(--color-navy)]">Uploads are temporary – not saved</p>
       ) : null}
       {batch.id === "inc13" ? (
-        <label className="mt-4 block text-sm font-semibold text-[var(--color-navy)]">
-          Reporting week ending
-          <input
-            type="date"
+        <div className="mt-4">
+          <Inc13WeekEndingSelect
+            id="inc13-reporting-week-ending"
             value={weekEnding}
-            onChange={(event) => setWeekEnding(event.target.value)}
-            className="mt-1 block h-9 w-full rounded-lg border border-[var(--color-curie-border)] px-2 text-sm font-normal"
+            onChange={setWeekEnding}
           />
-        </label>
+        </div>
       ) : null}
       <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-curie-border)] bg-[var(--color-cream)] px-4 py-6 text-center">
         <Upload className="h-5 w-5 text-[var(--color-navy)]" />

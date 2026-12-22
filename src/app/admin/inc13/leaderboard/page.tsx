@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { Trail } from "@/components/dashboard/trail";
-import { Inc13LeaderboardTable } from "@/components/dashboard/inc13-leaderboard-table";
+import { Inc13LeaderboardBoard } from "@/components/dashboard/inc13-leaderboard-board";
 import { Inc13PerformanceUpload } from "@/components/dashboard/inc13-performance-upload";
 import { Inc13SourceLine } from "@/components/dashboard/inc13-source-line";
 import { uploadsAreTemporary } from "@/lib/inc13/publish-performance";
@@ -43,7 +43,7 @@ export default async function Inc13LeaderboardPage() {
               uploadedAt={view.current.uploadedAt}
               reportingWeekEnding={view.current.reportingWeekEnding}
             />
-            <Inc13LeaderboardTable
+            <Inc13LeaderboardBoard
               rows={view.colleges.map((college) => ({
                 slug: college.slug,
                 name: college.name,
@@ -55,6 +55,10 @@ export default async function Inc13LeaderboardPage() {
                 quizPoints: college.quizPoints,
                 finalScore: college.finalScore,
                 zeroSessionCount: college.zeroSessionCount,
+                weekly: college.weekly.map((week) => ({
+                  week: week.week,
+                  attendancePct: week.attendancePct,
+                })),
               }))}
             />
             {view.current.quality.unmatchedColleges.length > 0 ? (

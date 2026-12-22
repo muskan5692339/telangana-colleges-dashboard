@@ -135,9 +135,9 @@ test("rank ties break by attendance points, then assignment points, then name", 
   );
 });
 
-test("weekly attendance is the mean of student week percentages, with week-on-week change", () => {
-  assert.equal(weeklyAttendancePct(sessions(1), "WK1"), 100);
-  assert.ok(Math.abs(weeklyAttendancePct(sessions(0, { 1: 1 }), "WK1") - 100 / 3) < 1e-9);
+test("weekly attendance uses Monday, Thursday, and Saturday as one week", () => {
+  assert.equal(weeklyAttendancePct(sessions(1), "2026-08-29"), 100);
+  assert.ok(Math.abs(weeklyAttendancePct(sessions(0, { 1: 1 }), "2026-08-29") - 100 / 3) < 1e-9);
   const scored = scoreColleges(
     [{ slug: "alpha", name: "Alpha College" }],
     [
@@ -149,14 +149,14 @@ test("weekly attendance is the mean of student week percentages, with week-on-we
       }),
     ],
   );
-  const week0 = scored.colleges[0]?.weekly.find((week) => week.week === "WK0");
-  const week1 = scored.colleges[0]?.weekly.find((week) => week.week === "WK1");
-  assert.equal(week0?.attendancePct, 100);
-  assert.equal(week0?.changePp, null);
-  assert.equal(week0?.sessions, 1);
-  assert.equal(week1?.sessions, 3);
-  assert.equal(week1?.attendancePct, 50);
-  assert.equal(week1?.changePp, -50);
+  const opening = scored.colleges[0]?.weekly.find((week) => week.week === "2026-08-21");
+  const firstWeek = scored.colleges[0]?.weekly.find((week) => week.week === "2026-08-29");
+  assert.equal(opening?.attendancePct, 100);
+  assert.equal(opening?.changePp, null);
+  assert.equal(opening?.sessions, 1);
+  assert.equal(firstWeek?.sessions, 3);
+  assert.equal(firstWeek?.attendancePct, 50);
+  assert.equal(firstWeek?.changePp, -50);
 });
 
 test("previous rank comes from the snapshot before the latest one", () => {

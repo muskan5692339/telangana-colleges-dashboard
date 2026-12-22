@@ -40,7 +40,7 @@ export function Inc13WeeklyChart({ weeks }: { weeks: WeeklyCollege[] }) {
             fontSize="10"
             fill="#5c6b7a"
           >
-            {point.week.week.replace("WK", "")}
+            {point.week.week.slice(8)}
           </text>
         </g>
       ))}
