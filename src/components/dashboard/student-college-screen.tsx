@@ -1,9 +1,7 @@
 import { EnrollmentTable } from "@/components/dashboard/enrollment-table";
-import { Inc13PerformanceSection } from "@/components/dashboard/inc13-performance-section";
 import { StudentTable } from "@/components/dashboard/student-table";
 import { StudentShell } from "@/components/dashboard/student-shell";
 import { acceleratorSelectedCount, getCollege, studentsForCollege } from "@/lib/cohort-data";
-import type { CollegeScore, StudentScore } from "@/lib/inc13/types";
 import { formatSelectionPct, selectionPct, selectionTone } from "@/lib/selection";
 import { MYTRIBE_APP_URL, type Batch } from "@/lib/types";
 import { studentViewPath } from "@/lib/share";
@@ -11,19 +9,9 @@ import { studentViewPath } from "@/lib/share";
 export function StudentCollegeScreen({
   cohort,
   collegeSlug,
-  performance,
 }: {
   cohort: Batch;
   collegeSlug: string;
-  performance?: {
-    college: CollegeScore;
-    students: StudentScore[];
-    collegeCount: number;
-    fileName: string;
-    uploadedAt: string;
-    reportingWeekEnding?: string;
-    showStudents: boolean;
-  } | null;
 }) {
   const college = getCollege(cohort, collegeSlug);
   if (!college) return null;
@@ -41,17 +29,6 @@ export function StudentCollegeScreen({
       backHref={studentViewPath(cohort.slug)}
       backLabel="Back to colleges"
     >
-      {performance ? (
-        <Inc13PerformanceSection
-          college={performance.college}
-          students={performance.students}
-          collegeCount={performance.collegeCount}
-          fileName={performance.fileName}
-          uploadedAt={performance.uploadedAt}
-          reportingWeekEnding={performance.reportingWeekEnding}
-          showStudents={performance.showStudents}
-        />
-      ) : null}
       {enrollment ? (
         <>
           <EnrollmentTable

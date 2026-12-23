@@ -1,0 +1,39 @@
+import { notFound } from "next/navigation";
+import { StudentShell } from "@/components/dashboard/student-shell";
+import { PerformanceEmpty } from "@/components/performance/performance-empty";
+import { ProgramDashboard } from "@/components/performance/program-dashboard";
+import { getLiveCohortBySlug } from "@/lib/live-cohorts";
+import { isStudentViewCohort } from "@/lib/cohort-data";
+import { loadProgramPerformance } from "@/lib/load-performance";
+import { STUDENT_VIEW_BASE } from "@/lib/public-path";
+
+export const dynamic = "force-dynamic";
+
+export default async function StudentProgramDashboardPage({
+  params,
+}: {
+  params: Promise<{ cohort: string }>;
+}) {
+  const { cohort: cohortSlug } = await params;
+  const cohort = await getLiveCohortBySlug(cohortSlug);
+  if (!cohort || !isStudentViewCohort(cohort.slug)) notFound();
+  const program = await loadProgramPerformance(cohort);
+
+  return (
+    <StudentShell
+      title="Program Dashboard"
+      subtitle={cohort.label}
+      backHref={`${STUDENT_VIEW_BASE}/${cohort.slug}`}
+      backLabel="Back to dashboard"
+    >
+      {program ? (
+        <ProgramDashboard
+          program={program}
+          collegeHrefBase={`${STUDENT_VIEW_BASE}/${cohort.slug}/performance/colleges`}
+        />
+      ) : (
+        <PerformanceEmpty enrollmentHref={`${STUDENT_VIEW_BASE}/${cohort.slug}/enrollment`} />
+      )}
+    </StudentShell>
+  );
+}

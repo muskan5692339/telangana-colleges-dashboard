@@ -2,6 +2,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { CollegePicker } from "@/components/dashboard/college-picker";
 import { AssignmentStatusButton } from "@/components/dashboard/assignment-status-button";
 import { CollegeWiseButton } from "@/components/dashboard/college-wise-button";
+import Link from "next/link";
 import { EnrollmentTable } from "@/components/dashboard/enrollment-table";
 import { StudentTable } from "@/components/dashboard/student-table";
 import { Trail } from "@/components/dashboard/trail";
@@ -48,6 +49,18 @@ export function CollegeSelectionView({
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row">
+            <Link
+              href={`/cohorts/${cohort.slug}/performance`}
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-navy)] px-4 text-sm font-semibold text-white"
+            >
+              Program Dashboard
+            </Link>
+            <Link
+              href={`/cohorts/${cohort.slug}/performance/colleges`}
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-curie-border)] bg-white px-4 text-sm font-semibold text-[var(--color-navy)]"
+            >
+              College Performance
+            </Link>
             {!enrollment && (
               <AssignmentStatusButton label={cohort.label} students={cohort.students} showSelection />
             )}
