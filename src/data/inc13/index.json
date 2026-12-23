@@ -1,3 +1,11 @@
 {
-  "snapshots": []
+  "snapshots": [
+    {
+      "reportingWeekEnding": "2026-10-10",
+      "uploadId": "6a19db25-082f-4091-b2f1-e53bbf4d4b19",
+      "fileName": "Inc13_Monitoring_Mastersheet.xlsx",
+      "uploadedAt": "2026-12-23T12:56:42.052Z",
+      "path": "src/data/inc13/snapshots/2026-10-10.json"
+    }
+  ]
 }
