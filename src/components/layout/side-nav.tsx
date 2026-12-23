@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ClipboardList, FileSpreadsheet, LayoutDashboard, Link2 } from "lucide-react";
+import { BarChart3, Building2, ClipboardList, FileSpreadsheet, LayoutDashboard, Link2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getCohortBySlug } from "@/lib/cohort-data";
 
@@ -11,11 +11,17 @@ export function SideNav() {
   const parts = pathname.split("/").filter(Boolean);
   const cohortSlug = parts[0] === "cohorts" ? parts[1] : null;
   const cohort = getCohortBySlug(cohortSlug);
-  const collegesHref = cohort ? `/cohorts/${cohort.slug}` : "/cohorts";
+  const collegesHref = cohort
+    ? cohort.kind === "enrollment"
+      ? `/cohorts/${cohort.slug}/enrollment`
+      : `/cohorts/${cohort.slug}`
+    : "/cohorts";
+  const performanceHref = cohort ? `/cohorts/${cohort.slug}/performance` : "/cohorts";
 
   const items = [
     { href: "/cohorts", label: "Cohorts", icon: LayoutDashboard, match: "cohorts" as const },
     { href: collegesHref, label: "Colleges", icon: Building2, match: "colleges" as const },
+    { href: performanceHref, label: "Performance", icon: BarChart3, match: "performance" as const },
     { href: "/admin", label: "Upload", icon: FileSpreadsheet, match: "admin" as const },
     { href: "/admin/requests", label: "Requests", icon: ClipboardList, match: "requests" as const },
     { href: "/admin/share", label: "Share", icon: Link2, match: "share" as const },
@@ -45,7 +51,9 @@ export function SideNav() {
                   ? pathname.startsWith("/admin") &&
                     !pathname.startsWith("/admin/share") &&
                     !pathname.startsWith("/admin/requests")
-                  : Boolean(cohort) || pathname.includes("/colleges");
+                  : item.match === "performance"
+                    ? pathname.includes("/performance")
+                  : Boolean(cohort) || pathname.includes("/colleges") || pathname.includes("/enrollment");
           return (
             <li key={item.label} className="flex-1 md:flex-none">
               <Link

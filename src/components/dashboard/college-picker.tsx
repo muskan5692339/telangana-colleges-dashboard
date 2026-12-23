@@ -15,6 +15,7 @@ export function CollegePicker({
   selectedCount: selectedCountOverride,
   kind = "monitoring",
   hrefBase = "/cohorts",
+  collegeHrefBase,
 }: {
   colleges: College[];
   cohortSlug: string;
@@ -22,6 +23,7 @@ export function CollegePicker({
   selectedCount?: number;
   kind?: CohortKind;
   hrefBase?: "/cohorts" | "/r" | "/student-view";
+  collegeHrefBase?: string;
 }) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,8 +72,9 @@ export function CollegePicker({
     setCollegeSlug(slug);
     setOpen(false);
     setQuery("");
-    const href =
-      hrefBase === "/cohorts"
+    const href = collegeHrefBase
+      ? `${collegeHrefBase}/${slug}`
+      : hrefBase === "/cohorts"
         ? `/cohorts/${cohortSlug}/colleges/${slug}`
         : `${hrefBase}/${cohortSlug}/${slug}`;
     router.push(href);

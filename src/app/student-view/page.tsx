@@ -12,7 +12,7 @@ export default async function StudentViewHomePage() {
   return (
     <StudentShell
       title="Student view"
-      subtitle="No login. Open the current batch for your college, dummy email, and password."
+      subtitle="No login. Open enrollment first. College and student performance open after the program starts."
     >
       <CohortCards cohorts={cohorts} hrefBase={STUDENT_VIEW_BASE} />
     </StudentShell>
