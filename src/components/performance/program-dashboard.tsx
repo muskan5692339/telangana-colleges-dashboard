@@ -34,7 +34,7 @@ export function ProgramDashboard({
     <div className="space-y-5">
       <div>
         <h2 className="font-display text-2xl font-semibold text-[var(--color-navy)] md:text-3xl">
-          Program Dashboard
+          College-level Dashboard
         </h2>
         <p className="mt-1 text-sm text-[var(--color-curie-muted)]">
           {program.cohortLabel} · {program.sourceLabel}

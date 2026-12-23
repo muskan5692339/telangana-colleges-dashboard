@@ -31,7 +31,7 @@ export function CollegePerformance({
     <div className="space-y-5">
       <div>
         <h2 className="font-display text-2xl font-semibold text-[var(--color-navy)] md:text-3xl">
-          College Performance
+          Student-level Dashboards
         </h2>
         <p className="mt-1 text-sm text-[var(--color-curie-muted)]">
           Select a college to see student-wise attendance, quiz, assignment, and final score.

@@ -53,13 +53,13 @@ export function CollegeSelectionView({
               href={`/cohorts/${cohort.slug}/performance`}
               className="inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-navy)] px-4 text-sm font-semibold text-white"
             >
-              Program Dashboard
+              College-level Dashboard
             </Link>
             <Link
               href={`/cohorts/${cohort.slug}/performance/colleges`}
               className="inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-curie-border)] bg-white px-4 text-sm font-semibold text-[var(--color-navy)]"
             >
-              College Performance
+              Student-level Dashboards
             </Link>
             {!enrollment && (
               <AssignmentStatusButton label={cohort.label} students={cohort.students} showSelection />

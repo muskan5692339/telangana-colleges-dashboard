@@ -24,7 +24,7 @@ export default async function StudentCollegePerformancePage({
 
   return (
     <StudentShell
-      title={selectedName ?? "College Performance"}
+      title={selectedName ?? "Student-level Dashboards"}
       subtitle={cohort.label}
       backHref={`${STUDENT_VIEW_BASE}/${cohort.slug}/performance/colleges`}
       backLabel="Back to colleges"

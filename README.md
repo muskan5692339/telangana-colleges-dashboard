@@ -96,7 +96,7 @@ The full per-college link list is on **Share** after sign-in.
 
 1. **Cohorts** — pick 3rd Year : Old Batch or 2nd Year : New Batch.
 2. **Enrollment** — for the current batch, open Student Enrollment first. Select a college to see name, dummy email, and password. Enrollment stays separate from scores.
-3. **Performance** — after the program starts, open Program Dashboard for college rankings, or College Performance for student-wise scores. The old batch already has this performance view.
+3. **Performance** — after the program starts, open College-level Dashboard for college rankings, or Student-level Dashboards for student-wise scores. The old batch already has this performance view.
 4. **Colleges** — search and choose a college. The college table opens on the next page. **College-wise selection** / **College-wise enrollment** (top right) opens the summary.
 5. **Upload** — staff replace live data from the source Excel workbook.
 6. **Requests** — admin approves student rename, add, and delete requests.
