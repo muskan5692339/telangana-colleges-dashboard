@@ -5,6 +5,8 @@ import {
   QUIZ_COLUMNS,
   SESSION_COLUMNS,
   SESSION_COUNT,
+  isAssignmentColumnHeader,
+  isSessionColumnHeader,
   isZeroSession,
   weekOf,
 } from "@/lib/inc13/sessions";
@@ -18,6 +20,8 @@ export type ParsedMastersheet = {
   students: PerformanceStudent[];
   quality: QualityReport;
   sheetName: string;
+  sessionColumns: string[];
+  assignmentColumns: string[];
 };
 
 function normHeader(value: unknown) {
@@ -102,6 +106,38 @@ function sessionIndex(headers: unknown[]) {
   return indexes;
 }
 
+/** Workbook order. Known session names stay canonical; later WK8/WK9 headers are kept as written. */
+export function detectSessionColumns(headers: unknown[]) {
+  const columns: { name: string; index: number }[] = [];
+  headers.forEach((header, index) => {
+    const text = headerText(header).trim();
+    const key = normHeader(text);
+    const known = SESSION_COLUMNS.find((column) => normHeader(column) === key);
+    if (known) {
+      columns.push({ name: known, index });
+      return;
+    }
+    if (isSessionColumnHeader(text)) columns.push({ name: text, index });
+  });
+  return columns;
+}
+
+/** Workbook order. Every Assignment_ header counts as one released assignment. */
+export function detectAssignmentColumns(headers: unknown[]) {
+  const columns: { name: string; index: number }[] = [];
+  headers.forEach((header, index) => {
+    const text = headerText(header).trim();
+    const key = normHeader(text);
+    const known = ASSIGNMENT_COLUMNS.find((column) => normHeader(column) === key);
+    if (known) {
+      columns.push({ name: known, index });
+      return;
+    }
+    if (isAssignmentColumnHeader(text)) columns.push({ name: text, index });
+  });
+  return columns;
+}
+
 function pickSheet(workbook: XLSX.WorkBook) {
   if (workbook.Sheets.Sheet1) return { name: "Sheet1", sheet: workbook.Sheets.Sheet1 };
   for (const name of workbook.SheetNames) {
@@ -109,7 +145,7 @@ function pickSheet(workbook: XLSX.WorkBook) {
     if (!sheet) continue;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: null });
     const headers = rows[0] ?? [];
-    if (sessionIndex(headers).size >= 8) return { name, sheet };
+    if (detectSessionColumns(headers).length >= 8) return { name, sheet };
   }
   return null;
 }
@@ -124,7 +160,7 @@ export function looksLikeMastersheet(buffer: Buffer) {
       raw: true,
       defval: null,
     });
-    return sessionIndex(rows[0] ?? []).size >= 8;
+    return detectSessionColumns(rows[0] ?? []).length >= 8;
   } catch {
     return false;
   }
@@ -154,6 +190,8 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
   });
   const headers = rows[0] ?? [];
   const sessions = sessionIndex(headers);
+  const sessionColumns = detectSessionColumns(headers);
+  const assignmentColumns = detectAssignmentColumns(headers);
   const missing = SESSION_COLUMNS.filter((column) => !sessions.has(column));
   if (missing.length) {
     throw new Error(`Sheet1 is missing session columns: ${missing.join(", ")}.`);
@@ -204,7 +242,11 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
     if (sessionValues.length !== SESSION_COUNT) {
       throw new Error("Session columns did not line up.");
     }
-    const blankSessions = SESSION_COLUMNS.filter((_, index) => sessionValues[index] == null);
+    const allSessionValues = sessionColumns.map((column) => asNumber(row[column.index]));
+    const assignmentScores = assignmentColumns.map((column) => asNumber(row[column.index]));
+    const blankSessions = sessionColumns.flatMap((column, index) =>
+      allSessionValues[index] == null ? [column.name] : [],
+    );
     if (blankSessions.length) {
       blankAttendanceStudents.push({
         email,
@@ -221,10 +263,12 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
       collegeName,
       collegeSlug: matched?.slug ?? null,
       sessions: sessionValues,
+      sessionValues: allSessionValues,
       quiz1: asNumber(row[quiz1Col]),
       quiz2: asNumber(row[quiz2Col]),
       assignmentInternet: asNumber(row[assignment1Col]),
       assignmentCareer: asNumber(row[assignment2Col]),
+      assignmentScores,
     });
   }
 
@@ -249,14 +293,16 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
   const zeroSessions = colleges.flatMap((college) => {
     const members = students.filter((student) => student.collegeSlug === college.slug);
     if (members.length === 0) return [];
-    return SESSION_COLUMNS.flatMap((session, index) => {
-      if (!isZeroSession(members.map((student) => student.sessions[index]))) return [];
+    return sessionColumns.flatMap((column, index) => {
+      if (!isZeroSession(members.map((student) => student.sessionValues?.[index] ?? null))) {
+        return [];
+      }
       return [
         {
           collegeSlug: college.slug,
           collegeName: college.name,
-          session,
-          week: weekOf(session),
+          session: column.name,
+          week: weekOf(column.name),
         },
       ];
     });
@@ -264,6 +310,8 @@ export function parseMastersheet(buffer: Buffer, colleges: CollegeRef[]): Parsed
 
   return {
     sheetName: picked.name,
+    sessionColumns: sessionColumns.map((column) => column.name),
+    assignmentColumns: assignmentColumns.map((column) => column.name),
     students,
     quality: {
       blankAttendanceStudents,

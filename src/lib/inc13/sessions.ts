@@ -43,12 +43,28 @@ export const ASSIGNMENT_COLUMNS = [
 
 export const WEEKS = ["WK0", "WK1", "WK2", "WK3", "WK4", "WK5", "WK6", "WK7"] as const;
 
-export type WeekId = (typeof WEEKS)[number];
+/** Programme week prefix. Later workbooks can add WK8, WK9, and so on. */
+export const SESSION_COLUMN_PATTERN = /^WK(\d+)_/i;
+
+export type WeekId = string;
+
+export function isSessionColumnHeader(header: string) {
+  return SESSION_COLUMN_PATTERN.test(header.trim());
+}
+
+export function weekNumber(column: string): number | null {
+  const match = SESSION_COLUMN_PATTERN.exec(column.trim());
+  return match ? Number(match[1]) : null;
+}
 
 export function weekOf(column: string): WeekId {
-  const week = column.split("_")[0] ?? "";
-  if ((WEEKS as readonly string[]).includes(week)) return week as WeekId;
-  throw new Error(`Session column ${column} has no week prefix.`);
+  const week = weekNumber(column);
+  if (week == null) throw new Error(`Session column ${column} has no week prefix.`);
+  return `WK${week}`;
+}
+
+export function isAssignmentColumnHeader(header: string) {
+  return /^Assignment_/i.test(header.trim());
 }
 
 export function sessionsInWeek(week: WeekId): SessionColumn[] {

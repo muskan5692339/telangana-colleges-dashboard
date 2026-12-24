@@ -31,6 +31,10 @@ export type Inc13SnapshotFile = {
   uploadId: string;
   fileName: string;
   uploadedAt: string;
+  /** Session headers in workbook order. Absent on snapshots saved before dynamic weeks. */
+  sessionColumns?: string[];
+  /** Assignment headers in workbook order. Absent on snapshots saved before dynamic columns. */
+  assignmentColumns?: string[];
   students: SnapshotStudent[];
   colleges: CollegeScore[];
   quality: QualityReport;

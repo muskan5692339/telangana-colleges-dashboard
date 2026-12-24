@@ -8,7 +8,7 @@ import { looksLikeMastersheet, parseMastersheet } from "@/lib/inc13/parse-sheet"
 import { publishInc13Snapshot } from "@/lib/inc13/publish-performance";
 import { scoreColleges } from "@/lib/inc13/scoring";
 import { parseReportingWeek, type Inc13SnapshotFile } from "@/lib/inc13/snapshot";
-import { readCommittedIndex } from "@/lib/inc13/snapshot-files";
+import { appendLocalSnapshot, readCommittedIndex } from "@/lib/inc13/snapshot-files";
 import type { Inc13PerformanceStore } from "@/lib/inc13/types";
 import { readLiveStore, writeLiveStore } from "@/lib/live-store";
 
@@ -38,6 +38,8 @@ export async function importInc13Mastersheet(
     uploadId,
     fileName,
     uploadedAt,
+    sessionColumns: parsed.sessionColumns,
+    assignmentColumns: parsed.assignmentColumns,
     students: parsed.students.map((student) => ({
       ...student,
       score: scoreByEmail.get(student.email) ?? null,
@@ -46,6 +48,9 @@ export async function importInc13Mastersheet(
     quality: parsed.quality,
   };
 
+  if (!process.env.VERCEL) {
+    await appendLocalSnapshot(snapshot);
+  }
   const publish = await publishInc13Snapshot(snapshot);
   if (publish.status === "failed" && publish.error.includes("already saved")) {
     throw new Error(publish.error);

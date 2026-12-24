@@ -13,10 +13,14 @@ export type PerformanceStudent = {
   collegeName: string;
   collegeSlug: string | null;
   sessions: (number | null)[];
+  /** Full detected session list, including weeks beyond the original workbook. */
+  sessionValues?: (number | null)[];
   quiz1: number | null;
   quiz2: number | null;
   assignmentInternet: number | null;
   assignmentCareer: number | null;
+  /** One value per assignment column on the snapshot, in workbook order. */
+  assignmentScores?: (number | null)[];
 };
 
 export type BlankAttendanceStudent = {

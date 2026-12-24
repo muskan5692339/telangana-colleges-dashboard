@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { Trail } from "@/components/dashboard/trail";
 import { Inc13LeaderboardBoard } from "@/components/dashboard/inc13-leaderboard-board";
@@ -29,6 +30,12 @@ export default async function Inc13LeaderboardPage() {
             Scores use the Inc 13 monitoring workbook. A new upload saves another dated snapshot and
             leaves earlier ranks in place.
           </p>
+          <Link
+            href="/admin/inc13/weekly"
+            className="mt-2 inline-flex text-sm font-semibold text-[var(--color-navy)] underline"
+          >
+            Weekly attendance and assignment tables
+          </Link>
         </div>
         <Inc13PerformanceUpload temporary={uploadsAreTemporary()} />
         {!view ? (
