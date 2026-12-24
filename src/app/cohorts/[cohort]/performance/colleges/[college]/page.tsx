@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { Trail } from "@/components/dashboard/trail";
+import { Inc13WeeklySection } from "@/components/dashboard/inc13-weekly-section";
 import { CollegePerformance } from "@/components/performance/college-performance";
 import { PerformanceEmpty } from "@/components/performance/performance-empty";
 import { collegeStudents } from "@/lib/performance-view";
@@ -33,12 +34,20 @@ export default async function StaffCollegePerformancePage({
           ]}
         />
         {program ? (
-          <CollegePerformance
-            colleges={program.colleges}
-            selectedSlug={collegeSlug}
-            students={collegeStudents(program, collegeSlug)}
-            collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`}
-          />
+          <div className="space-y-6">
+            <CollegePerformance
+              colleges={program.colleges}
+              selectedSlug={collegeSlug}
+              students={collegeStudents(program, collegeSlug)}
+              collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`}
+            />
+            {cohort.id === "inc13" ? (
+              <Inc13WeeklySection
+                collegeSlug={collegeSlug}
+                collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`}
+              />
+            ) : null}
+          </div>
         ) : (
           <PerformanceEmpty
             enrollmentHref={cohort.kind === "enrollment" ? `/cohorts/${cohort.slug}/enrollment` : undefined}

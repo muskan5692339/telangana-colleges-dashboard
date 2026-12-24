@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { StudentShell } from "@/components/dashboard/student-shell";
 import { PerformanceEmpty } from "@/components/performance/performance-empty";
+import { Inc13WeeklySection } from "@/components/dashboard/inc13-weekly-section";
 import { ProgramDashboard } from "@/components/performance/program-dashboard";
 import { getLiveCohortBySlug } from "@/lib/live-cohorts";
 import { isStudentViewCohort } from "@/lib/cohort-data";
@@ -27,10 +28,17 @@ export default async function StudentProgramDashboardPage({
       backLabel="Back to dashboard"
     >
       {program ? (
-        <ProgramDashboard
-          program={program}
-          collegeHrefBase={`${STUDENT_VIEW_BASE}/${cohort.slug}/performance/colleges`}
-        />
+        <div className="space-y-6">
+          <ProgramDashboard
+            program={program}
+            collegeHrefBase={`${STUDENT_VIEW_BASE}/${cohort.slug}/performance/colleges`}
+          />
+          {cohort.id === "inc13" ? (
+            <Inc13WeeklySection
+              collegeHrefBase={`${STUDENT_VIEW_BASE}/${cohort.slug}/performance/colleges`}
+            />
+          ) : null}
+        </div>
       ) : (
         <PerformanceEmpty enrollmentHref={`${STUDENT_VIEW_BASE}/${cohort.slug}/enrollment`} />
       )}

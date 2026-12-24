@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { Trail } from "@/components/dashboard/trail";
 import { PerformanceEmpty } from "@/components/performance/performance-empty";
+import { Inc13WeeklySection } from "@/components/dashboard/inc13-weekly-section";
 import { ProgramDashboard } from "@/components/performance/program-dashboard";
 import { getLiveCohortBySlug } from "@/lib/live-cohorts";
 import { loadProgramPerformance } from "@/lib/load-performance";
@@ -29,10 +30,15 @@ export default async function StaffProgramDashboardPage({
           ]}
         />
         {program ? (
-          <ProgramDashboard
-            program={program}
-            collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`}
-          />
+          <div className="space-y-6">
+            <ProgramDashboard
+              program={program}
+              collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`}
+            />
+            {cohort.id === "inc13" ? (
+              <Inc13WeeklySection collegeHrefBase={`/cohorts/${cohort.slug}/performance/colleges`} />
+            ) : null}
+          </div>
         ) : (
           <PerformanceEmpty
             enrollmentHref={cohort.kind === "enrollment" ? `/cohorts/${cohort.slug}/enrollment` : undefined}

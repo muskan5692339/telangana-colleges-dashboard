@@ -56,7 +56,15 @@ function visibleSlice<T>(items: T[], windowSize: string) {
   return items.slice(-count);
 }
 
-function WeeklyTable({ table, windowSize }: { table: WeeklyMetricTable; windowSize: string }) {
+function WeeklyTable({
+  table,
+  windowSize,
+  collegeHrefBase,
+}: {
+  table: WeeklyMetricTable;
+  windowSize: string;
+  collegeHrefBase: string;
+}) {
   const [sortId, setSortId] = useState("name");
   const [direction, setDirection] = useState<"asc" | "desc">("asc");
   const columns = visibleSlice(table.columns, windowSize);
@@ -152,7 +160,7 @@ function WeeklyTable({ table, windowSize }: { table: WeeklyMetricTable; windowSi
               <tr key={row.slug} className="border-b last:border-0">
                 <td className="px-3 py-2">
                   <Link
-                    href={`/admin/inc13/college/${row.slug}`}
+                    href={`${collegeHrefBase}/${row.slug}`}
                     className="font-semibold text-[var(--color-navy)] underline"
                   >
                     {row.name}
@@ -200,7 +208,13 @@ function compareNumber(left: number | null, right: number | null, direction: "as
   return direction === "asc" ? left - right : right - left;
 }
 
-export function Inc13WeeklyTables({ tables }: { tables: WeeklyMetricTable[] }) {
+export function Inc13WeeklyTables({
+  tables,
+  collegeHrefBase = "/admin/inc13/college",
+}: {
+  tables: WeeklyMetricTable[];
+  collegeHrefBase?: string;
+}) {
   const [windowSize, setWindowSize] = useState("all");
 
   return (
@@ -220,7 +234,12 @@ export function Inc13WeeklyTables({ tables }: { tables: WeeklyMetricTable[] }) {
         </select>
       </label>
       {tables.map((table) => (
-        <WeeklyTable key={table.id} table={table} windowSize={windowSize} />
+        <WeeklyTable
+          key={table.id}
+          table={table}
+          windowSize={windowSize}
+          collegeHrefBase={collegeHrefBase}
+        />
       ))}
     </div>
   );
