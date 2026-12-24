@@ -21,7 +21,7 @@ export default async function StudentProgramDashboardPage({
 
   return (
     <StudentShell
-      title="Program Dashboard"
+      title="College-level Dashboard"
       subtitle={cohort.label}
       backHref={`${STUDENT_VIEW_BASE}/${cohort.slug}`}
       backLabel="Back to dashboard"

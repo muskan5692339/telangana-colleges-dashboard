@@ -38,7 +38,7 @@ export function PerformanceHub({
         <HubCard
           href={programHref}
           icon={BarChart3}
-          title="Program Dashboard"
+          title="College-level Dashboard"
           body={
             performanceReady
               ? "View college rankings and program-wide analytics."
@@ -48,7 +48,7 @@ export function PerformanceHub({
         <HubCard
           href={collegeHref}
           icon={Building2}
-          title="College Performance"
+          title="Student-level Dashboards"
           body={
             performanceReady
               ? "View detailed student performance by college."

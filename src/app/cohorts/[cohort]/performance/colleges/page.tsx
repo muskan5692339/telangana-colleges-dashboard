@@ -19,13 +19,13 @@ export default async function StaffCollegePerformanceIndexPage({
   const program = await loadProgramPerformance(cohort);
 
   return (
-    <AppShell title="College Performance" subtitle={cohort.label}>
+    <AppShell title="Student-level Dashboards" subtitle={cohort.label}>
       <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 md:px-8 md:py-8">
         <Trail
           items={[
             { label: "Cohorts", href: "/cohorts" },
             { label: cohort.label, href: `/cohorts/${cohort.slug}` },
-            { label: "College Performance" },
+            { label: "Student-level Dashboards" },
           ]}
         />
         {program ? (
